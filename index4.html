@@ -1,114 +1,220 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>語氣詞靈魂模擬器</title>
-    <style>
-        body { font-family: sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
-        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        .nav { display: flex; gap: 5px; margin-bottom: 15px; }
-        .nav button { flex: 1; padding: 8px; cursor: pointer; border: 1px solid #ddd; background: #fff; }
-        .nav button.active { background: #007bff; color: white; border-color: #007bff; }
-        .box { background: #fff9c4; padding: 15px; border-radius: 5px; margin-bottom: 15px; font-size: 14px; }
-        select, button#go { width: 100%; padding: 12px; margin-top: 10px; border-radius: 5px; border: 1px solid #ddd; font-size: 16px; }
-        button#go { background: #333; color: white; cursor: pointer; font-weight: bold; border: none; }
-        #res { margin-top: 20px; padding: 15px; border-radius: 5px; display: none; line-height: 1.6; }
-        .win { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .lose { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語氣詞靈魂模擬器</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+    }
+
+    .nav {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 15px;
+    }
+
+    .nav button {
+      flex: 1;
+      padding: 8px;
+      cursor: pointer;
+      border: 1px solid #ddd;
+      background: #fff;
+      border-radius: 6px;
+    }
+
+    .nav button.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+
+    .box {
+      background: #fff9c4;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    select,
+    button#go {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button#go {
+      background: #333;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      border: none;
+    }
+
+    #res {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 5px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .win {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .lose {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <div class="nav" id="nav">
-        <button onclick="change(0)" id="btn0" class="active">事業</button>
-        <button onclick="change(1)" id="btn1">分手</button>
-        <button onclick="change(2)" id="btn2">友情</button>
+      <button type="button" data-index="0" class="active">事業</button>
+      <button type="button" data-index="1">分手</button>
+      <button type="button" data-index="2">友情</button>
     </div>
 
     <div class="box" id="desc">載入中...</div>
 
-    <label>內心標籤：</label>
+    <label for="tag">內心標籤：</label>
     <select id="tag"></select>
 
-    <label>語氣詞：</label>
+    <label for="word">語氣詞：</label>
     <select id="word">
-        <option value="吧">吧</option><option value="啊">啊</option>
-        <option value="呢">呢</option><option value="嘛">嘛</option>
-        <option value="呀">呀</option>
+      <option value="吧">吧</option>
+      <option value="啊">啊</option>
+      <option value="呢">呢</option>
+      <option value="嘛">嘛</option>
+      <option value="呀">呀</option>
     </select>
 
-    <button id="go" onclick="run()">送出判定</button>
+    <button id="go" type="button">送出判定</button>
 
     <div id="res"></div>
-</div>
+  </div>
 
-<script>
-const data = [
-    {
+  <script>
+    const data = [
+      {
         c: "合夥人問：『這事成了嗎？』你回：",
         base: "這事成了",
         tags: [
-            { n: "【詢問】有信心", ok: "吧" },
-            { n: "【驚嘆】沒想到", ok: "啊" },
-            { n: "【傲嬌】帶無奈", ok: "呢" },
-            { n: "【得意】理所當然", ok: "嘛" },
-            { n: "【確認】驚訝不信", ok: "呀" }
+          { n: "【詢問】有信心", ok: "吧" },
+          { n: "【驚嘆】沒想到", ok: "啊" },
+          { n: "【傲嬌】帶無奈", ok: "呢" },
+          { n: "【得意】理所當然", ok: "嘛" },
+          { n: "【確認】驚訝不信", ok: "呀" }
         ]
-    },
-    {
+      },
+      {
         c: "分手現場，你冷冷地看著對方說：",
         base: "你走",
         tags: [
-            { n: "【冷淡】趕人走", ok: "吧" },
-            { n: "【激動】趕快滾", ok: "啊" },
-            { n: "【狐疑】耍嘴皮", ok: "呢" },
-            { n: "【撒嬌】求留下", ok: "呀" }
+          { n: "【冷淡】趕人走", ok: "吧" },
+          { n: "【激動】趕快滾", ok: "啊" },
+          { n: "【狐疑】耍嘴皮", ok: "呢" },
+          { n: "【撒嬌】求留下", ok: "呀" }
         ]
-    },
-    {
+      },
+      {
         c: "同事問：『要喝珍奶嗎？』你回：",
         base: "喝",
         tags: [
-            { n: "【開心】秒答應", ok: "呀" },
-            { n: "【撒嬌】求請客", ok: "嘛" },
-            { n: "【無奈】配合人", ok: "啊" },
-            { n: "【猶豫】後決定", ok: "吧" }
+          { n: "【開心】秒答應", ok: "呀" },
+          { n: "【撒嬌】求請客", ok: "嘛" },
+          { n: "【無奈】配合人", ok: "啊" },
+          { n: "【猶豫】後決定", ok: "吧" }
         ]
+      }
+    ];
+
+    let cur = 0;
+
+    function changeScene(i) {
+      cur = i;
+
+      const navButtons = document.querySelectorAll("#nav button");
+      navButtons.forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === i);
+      });
+
+      document.getElementById("desc").innerText = data[i].c;
+
+      const tagSelect = document.getElementById("tag");
+      tagSelect.innerHTML = data[i].tags
+        .map((t, idx) => `<option value="${idx}">${t.n}</option>`)
+        .join("");
+
+      const result = document.getElementById("res");
+      result.style.display = "none";
+      result.className = "";
+      result.innerHTML = "";
     }
-];
 
-let cur = 0;
+    function runGame() {
+      const tagIndex = Number(document.getElementById("tag").value);
+      const word = document.getElementById("word").value;
+      const target = data[cur].tags[tagIndex];
+      const result = document.getElementById("res");
 
-function change(i) {
-    cur = i;
-    document.querySelectorAll('.nav button').forEach((b,idx) => b.className = idx===i?'active':'');
-    document.getElementById('desc').innerText = data[i].c;
-    const ts = document.getElementById('tag');
-    ts.innerHTML = data[i].tags.map((t,idx) => `<option value="${idx}">${t.n}</option>`).join('');
-    document.getElementById('res').style.display = 'none';
-}
+      if (!target) return;
 
-function run() {
-    const tidx = document.getElementById('tag').value;
-    const word = document.getElementById('word').value;
-    const target = data[cur].tags[tidx];
-    const r = document.getElementById('res');
-    
-    r.style.display = 'block';
-    const finalTxt = `「${data[cur].base}${word}」`;
-    
-    if(word === target.ok) {
-        r.className = 'win';
-        r.innerHTML = `<b>成功！</b><br>${finalTxt}<br>語氣非常到位！`;
-    } else {
-        r.className = 'lose';
-        r.innerHTML = `<b>失敗...</b><br>${finalTxt}<br>這聽起來不像${target.n}喔。`;
+      result.style.display = "block";
+      const finalTxt = `「${data[cur].base}${word}」`;
+
+      if (word === target.ok) {
+        result.className = "win";
+        result.innerHTML = `<b>成功！</b><br>${finalTxt}<br>語氣非常到位！`;
+      } else {
+        result.className = "lose";
+        result.innerHTML = `<b>失敗...</b><br>${finalTxt}<br>這聽起來不像 ${target.n} 喔。`;
+      }
     }
-}
 
-window.onload = () => change(0);
-</script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("#nav button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          changeScene(Number(btn.dataset.index));
+        });
+      });
+
+      document.getElementById("go").addEventListener("click", runGame);
+
+      changeScene(0);
+    });
+  </script>
 </body>
 </html>
